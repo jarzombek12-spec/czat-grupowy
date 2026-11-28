@@ -1,0 +1,9 @@
+node_modules/
+uploads/
+data/
+*.db
+*.sqlite
+db.json
+.env
+.DS_Store
+npm-debug.log*

@@ -1,0 +1,21 @@
+{
+  "name": "czat-grupowy",
+  "version": "1.0.0",
+  "description": "Czat grupowy w czasie rzeczywistym z wysyłaniem i edycją obrazów (Express + Socket.IO)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.2",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1",
+    "supertest": "^7.0.0"
+  }
+}

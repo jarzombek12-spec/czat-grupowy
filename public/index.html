@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Czat grupowy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E💬%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ekran logowania -->
+  <div id="login" class="login">
+    <form id="loginForm" class="card">
+      <h1>💬 Czat grupowy</h1>
+      <p class="muted">Wybierz pseudonim, aby dołączyć do rozmowy.</p>
+      <label for="nick">Pseudonim</label>
+      <input id="nick" maxlength="20" minlength="2" autocomplete="nickname" placeholder="np. Kasia" required>
+      <p id="loginError" class="error" role="alert"></p>
+      <button class="btn primary" type="submit">Dołącz do czatu</button>
+    </form>
+  </div>
+
+  <!-- Aplikacja -->
+  <div id="app" class="app hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="side-head">
+        <strong>Pokoje</strong>
+        <button id="newRoomBtn" class="btn small" title="Utwórz nowy pokój">+ Nowy</button>
+      </div>
+      <ul id="rooms" class="rooms"></ul>
+      <div class="side-head"><strong>Online w pokoju</strong></div>
+      <ul id="online" class="online"></ul>
+      <div class="me">
+        <span id="meNick"></span>
+        <button id="logoutBtn" class="btn small">Zmień pseudonim</button>
+      </div>
+    </aside>
+    <div id="backdrop" class="backdrop hidden"></div>
+
+    <main id="chat" class="chat">
+      <header class="chat-head">
+        <button id="menuBtn" class="btn icon menu" aria-label="Menu">☰</button>
+        <h2 id="roomTitle"></h2>
+        <span id="conn" class="conn" title="Stan połączenia">●</span>
+      </header>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div id="typing" class="typing"></div>
+      <div id="dropHint" class="drop-hint hidden">Upuść obraz tutaj, aby go dodać</div>
+
+      <div id="pending" class="pending hidden">
+        <img id="pendingImg" alt="Podgląd obrazu do wysłania">
+        <div class="pending-actions">
+          <button id="pendingEdit" class="btn small">✏️ Edytuj</button>
+          <button id="pendingRemove" class="btn small danger">Usuń</button>
+        </div>
+      </div>
+      <form id="composer" class="composer">
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+        <button type="button" id="attachBtn" class="btn icon" title="Dodaj obraz" aria-label="Dodaj obraz">📎</button>
+        <input id="text" maxlength="2000" autocomplete="off" placeholder="Napisz wiadomość…">
+        <button class="btn primary" type="submit">Wyślij</button>
+      </form>
+    </main>
+  </div>
+
+  <!-- Podgląd obrazu -->
+  <div id="lightbox" class="lightbox hidden"><img id="lightboxImg" alt="Powiększony obraz"></div>
+
+  <!-- Edytor obrazów -->
+  <div id="editor" class="editor hidden" role="dialog" aria-modal="true" aria-label="Edytor obrazu">
+    <div class="ed-box">
+      <div class="ed-top">
+        <strong>Edytor obrazu</strong>
+        <div class="ed-top-actions">
+          <button id="edUndo" class="btn small">↶ Cofnij</button>
+          <button id="edReset" class="btn small">Przywróć oryginał</button>
+          <button id="edCancel" class="btn small">Anuluj</button>
+        </div>
+      </div>
+      <div class="ed-tools">
+        <div class="tool-tabs" role="tablist">
+          <button class="tab active" data-tool="brush">🖌️ Pędzel</button>
+          <button class="tab" data-tool="text">🔤 Tekst</button>
+          <button class="tab" data-tool="crop">✂️ Przytnij</button>
+          <button class="tab" data-tool="rotate">⟳ Obróć</button>
+          <button class="tab" data-tool="filters">🎨 Filtry</button>
+        </div>
+        <div class="tool-opts" id="opts-brush">
+          <label>Kolor <input type="color" id="brushColor" value="#ff3b30"></label>
+          <label>Grubość <input type="range" id="brushSize" min="1" max="60" value="6"></label>
+          <label><input type="checkbox" id="eraser"> Gumka (biały)</label>
+        </div>
+        <div class="tool-opts hidden" id="opts-text">
+          <label>Tekst <input type="text" id="textValue" value="Tekst" maxlength="80"></label>
+          <label>Kolor <input type="color" id="textColor" value="#ffffff"></label>
+          <label>Rozmiar <input type="range" id="textSize" min="12" max="200" value="48"></label>
+          <span class="muted">Kliknij na obrazie, aby wstawić tekst.</span>
+        </div>
+        <div class="tool-opts hidden" id="opts-crop">
+          <span class="muted">Zaznacz myszką obszar do przycięcia.</span>
+          <button id="cropApply" class="btn small primary" disabled>Przytnij</button>
+        </div>
+        <div class="tool-opts hidden" id="opts-rotate">
+          <button id="rotL" class="btn small">⟲ 90° w lewo</button>
+          <button id="rotR" class="btn small">⟳ 90° w prawo</button>
+          <button id="flipH" class="btn small">↔ Odbij poziomo</button>
+        </div>
+        <div class="tool-opts hidden" id="opts-filters">
+          <button id="fGray" class="btn small">Skala szarości</button>
+          <button id="fSepia" class="btn small">Sepia</button>
+          <button id="fInvert" class="btn small">Negatyw</button>
+          <label>Jasność <input type="range" id="fBright" min="-100" max="100" value="0"></label>
+          <label>Kontrast <input type="range" id="fContrast" min="-100" max="100" value="0"></label>
+          <button id="fApply" class="btn small primary">Zastosuj jasność/kontrast</button>
+        </div>
+      </div>
+      <div class="ed-stage" id="edStage">
+        <div class="ed-wrap" id="edWrap">
+          <canvas id="edCanvas"></canvas>
+          <div id="cropBox" class="crop-box hidden"></div>
+        </div>
+      </div>
+      <div class="ed-bottom" id="edActions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="editor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
