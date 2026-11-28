@@ -189,8 +189,9 @@ function createApp(opts = {}) {
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
+  const host = process.env.HOST || '0.0.0.0';
   const { server, store } = createApp({ dataDir: process.env.DATA_DIR, uploadsDir: process.env.UPLOADS_DIR });
-  server.listen(port, () => console.log(`Czat działa na http://localhost:${port}`));
+  server.listen(port, host, () => console.log(`Czat działa na http://${host}:${port}`));
   const stop = () => { store.flush(); process.exit(0); };
   process.on('SIGINT', stop); process.on('SIGTERM', stop);
 }

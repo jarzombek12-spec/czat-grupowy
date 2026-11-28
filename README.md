@@ -21,7 +21,7 @@ Prosty czat grupowy w czasie rzeczywistym zbudowany na **Node.js (Express + Sock
 
 ## Wymagania
 
-- Node.js 18 lub nowszy.
+- Node.js **22.x** (pole `engines` w `package.json`).
 
 ## Uruchomienie
 
@@ -60,15 +60,50 @@ test/             testy automatyczne
 scripts/smoke.js  test dymny działającego serwera
 ```
 
-## Wdrożenie (uwagi)
+## Wdrożenie na Render (hosting stały)
 
-- Aplikacja potrzebuje **trwałego procesu Node.js** i **zapisywalnego dysku** (`data/` i `uploads/`). Pasuje do VPS-a, Raspberry Pi, Railway, Render, Fly.io z podpiętym wolumenem itp. Nie nadaje się do platform bezserwerowych (np. Vercel/Netlify Functions), bo wymaga stałych połączeń WebSocket.
-- Na hostingach z efemerycznym dyskiem podepnij wolumen i ustaw `DATA_DIR` oraz `UPLOADS_DIR` na jego ścieżki, inaczej dane znikną po restarcie.
-- Uruchom za reverse proxy (nginx, Caddy) z HTTPS i włączoną obsługą WebSocket (nagłówki `Upgrade`/`Connection`). Przykład dla nginx: `proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`.
-- Proces warto uruchamiać pod `systemd` lub `pm2`, aby wstawał po awarii.
+Najprostszy sposób na publiczny, stały adres HTTPS. W repozytorium jest Blueprint (`render.yaml`) na darmowy serwis webowy.
+
+Jednym kliknięciem: [wdroż na Render](https://render.com/deploy?repo=https://github.com/jarzombek12-spec/czat-grupowy)
+
+Albo ręcznie:
+
+1. Otwórz powyższy link (albo na [Render](https://render.com) wybierz **New** → **Blueprint**).
+2. Zaloguj się kontem **GitHub** (lub załóż konto przez GitHub).
+3. Jeśli Render poprosi, **autoryzuj dostęp** do repozytorium `jarzombek12-spec/czat-grupowy`.
+4. Sprawdź podgląd Blueprintu (serwis `czat-grupowy`, plan *Free*, komenda startu `npm start`) i kliknij **Apply**.
+5. Poczekaj na zakończenie buildu. Publiczny adres będzie miał postać `https://czat-grupowy.onrender.com` (jeśli nazwa jest zajęta, Render doda przyrostek, np. `https://czat-grupowy-xxxx.onrender.com`).
+
+Render ustawia zmienną `PORT`; serwer nasłuchuje na `0.0.0.0` i tym porcie. Ścieżki `DATA_DIR` i `UPLOADS_DIR` są ustawione w `render.yaml` (domyślnie katalogi `data/` i `uploads/` w katalogu aplikacji).
+
+**Ważne ograniczenia planu Free:**
+
+- Dysk jest **efemeryczny**. Wiadomości i wgrane obrazy **znikają** po ponownym wdrożeniu, restarcie instancji oraz po uśpieniu serwisu (brak ruchu przez ok. 15 minut — kolejna wizyta budzi serwis od zera, z pustym czatem). To nie jest trwała pamięć; płatny plan z dyskiem (persistent disk) byłby potrzebny, żeby dane przeżywały restart.
+- Pierwsze wejście po uśpieniu może potrwać kilkanaście sekund (cold start).
+- Aplikacja **nie ma kont ani haseł**: każdy, kto zna link, może dołączyć do czatu.
+
+### Inne środowiska
+
+- Aplikacja potrzebuje **trwałego procesu Node.js** i (jeśli dane mają przetrwać) **trwałego dysku** (`DATA_DIR`, `UPLOADS_DIR`). Pasuje do VPS-a, Raspberry Pi, Railway, Fly.io z podpiętym wolumenem itp. Nie nadaje się do platform bezserwerowych (np. Vercel/Netlify Functions), bo wymaga stałych połączeń WebSocket.
+- Uruchom za reverse proxy (nginx, Caddy) z HTTPS i obsługą WebSocket (`Upgrade` / `Connection`). Przykład dla nginx: `proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";`.
+- Proces warto uruchamiać pod `systemd` lub `pm2`.
 - Jedna instancja procesu: baza w pliku JSON nie jest przeznaczona do skalowania poziomego.
-- Aplikacja **nie ma kont ani haseł**: pseudonim służy tylko do wyświetlania, a prawo do edycji wiadomości wiąże losowy identyfikator zapisany w przeglądarce. Jeśli wystawiasz czat publicznie, rozważ dodanie hasła do pokoi lub limitów zapytań.
-- Kopie zapasowe: wystarczy skopiować `data/db.json` i katalog `uploads/`.
+- Kopie zapasowe (na własnym serwerze): skopiuj `data/db.json` i katalog `uploads/`.
+
+## Publiczny link (tymczasowy, na tej maszynie)
+
+Aby udostępnić czat pod publicznym adresem HTTPS (bez konta i opłat), na tej maszynie:
+
+```bash
+./scripts/start-public.sh
+```
+
+Skrypt uruchamia serwer i tunel Cloudflare Quick Tunnel w tle (z pętlą restartu) i wypisuje adres `https://….trycloudflare.com`. WebSocket (Socket.IO) działa przez ten tunel.
+
+Uwagi:
+- To **tymczasowy** link, nie stały hosting. Przy restarcie tunelu albo maszyny adres się zmienia — uruchom skrypt ponownie, żeby dostać nowy.
+- Nie ma kont ani haseł: **każdy, kto ma link, może dołączyć do czatu**.
+- Dane zostają na tej maszynie w katalogach `data/` i `uploads/`.
 
 ## Licencja
 

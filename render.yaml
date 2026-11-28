@@ -1,0 +1,21 @@
+# Blueprint dla Render: darmowy serwis webowy z Node.js.
+# Wdrożenie jednym kliknięciem:
+# https://render.com/deploy?repo=https://github.com/jarzombek12-spec/czat-grupowy
+#
+# Uwaga: plan free ma dysk efemeryczny — wiadomości i obrazy znikają
+# po ponownym wdrożeniu, restarcie instancji lub uśpieniu serwisu.
+services:
+  - type: web
+    name: czat-grupowy
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: data
+      - key: UPLOADS_DIR
+        value: uploads

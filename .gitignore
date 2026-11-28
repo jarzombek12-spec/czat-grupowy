@@ -7,3 +7,8 @@ db.json
 .env
 .DS_Store
 npm-debug.log*
+logs/
+run/
+bin/cloudflared
+__pycache__/
+*.pyc
